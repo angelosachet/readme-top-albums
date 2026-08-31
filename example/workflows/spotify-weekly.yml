@@ -33,8 +33,9 @@ jobs:
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
           SPOTIFY_PROFILE_URL: ${{ vars.SPOTIFY_PROFILE_URL }}
           # ajuste a gosto (veja a tabela no README do projeto)
-          ALBUM_LIMIT: '6'
-          ALBUMS_PER_ROW: '3'
+          GROUP_BY: 'album'   # ou 'track' para ranquear musicas
+          ITEM_LIMIT: '6'
+          ITEMS_PER_ROW: '3'
           WINDOW_DAYS: '7'
           OUTPUT_LANG: 'pt'
           TIMEZONE: 'America/Sao_Paulo'

@@ -70,6 +70,12 @@ Vibes           2 faixas
 O badge diz `N faixas` quando o disco rodou sem repetição, e `N plays` quando
 houve — nesse caso os dois números divergem e mostrar "faixas" seria errado.
 
+**Se você repete as mesmas músicas, o raciocínio se inverte** e o ranking de
+faixas passa a ter sinal. Para isso existe `GROUP_BY=track`, que troca o grid
+para músicas, com a capa do álbum e o link direto da faixa no Spotify. O padrão
+é `album` porque é o recorte que funciona nos dois padrões de audição: mesmo
+quem repete música ouve discos.
+
 Empates são resolvidos pelo álbum ouvido mais recentemente, nunca por ordem
 alfabética: numa janela sem repetições, ordenar por nome produz exatamente o
 ranking falso descrito acima.
@@ -177,14 +183,15 @@ Tudo por variável de ambiente, no `env:` do workflow:
 | `SPOTIFY_CLIENT_ID` | — | sem ela, grid sem capa e sem link |
 | `SPOTIFY_CLIENT_SECRET` | — | idem |
 | `SPOTIFY_PROFILE_URL` | — | link do seu perfil; vira badge no topo |
-| `ALBUM_LIMIT` | `6` | quantos álbuns mostrar |
-| `ALBUMS_PER_ROW` | `3` | quantos por linha do grid |
+| `GROUP_BY` | `album` | `album` ou `track`: ranquear discos ou músicas |
+| `ITEM_LIMIT` | `6` | quantos itens mostrar |
+| `ITEMS_PER_ROW` | `3` | quantos por linha do grid |
 | `WINDOW_DAYS` | `7` | tamanho da janela do ranking, em dias |
 | `MAX_PAGES` | `10` | teto de páginas de scrobbles lidas (200 por página) |
 | `COVER_SIZE` | `150` | largura da capa em pixels |
 | `ACCENT` | `1DB954` | cor de destaque dos badges |
 | `INK` | `191414` | cor de fundo dos badges |
-| `SECTION_HEADING` | `🎧 mais ouvidos` | título da seção |
+| `SECTION_HEADING` | `🎧 mais ouvidos` | título da seção (`🎧 mais tocadas` no modo `track`) |
 | `OUTPUT_LANG` | `pt` | `pt` ou `en`, idioma dos textos gerados |
 | `TIMEZONE` | `UTC` | fuso da data no rodapé |
 | `README_PATH` | `README.md` | qual arquivo alterar |
@@ -211,8 +218,10 @@ pouco histórico, ou o Spotify não está conectado a ele. Confira em
 <https://www.last.fm/settings/applications> e veja se seus scrobbles recentes
 aparecem no seu perfil do Last.fm.
 
-**Todos os álbuns com 1 faixa.** Janela curta demais para o seu volume de
-audição. Aumente `WINDOW_DAYS`.
+**Todos os álbuns com 1 faixa, ou todas as músicas com 1 play.** Janela curta
+demais para o seu volume de audição. Aumente `WINDOW_DAYS`. No modo `track`, um
+grid todo empatado em 1 play significa que você não repetiu nenhuma música na
+janela — nesse caso `GROUP_BY=album` dá um ranking de verdade.
 
 **`aviso: teto de N paginas atingido` no log.** A janela tem mais scrobbles do
 que `MAX_PAGES × 200`, então o ranking está considerando só os mais recentes.
