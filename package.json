@@ -1,0 +1,14 @@
+{
+  "name": "readme-top-albums",
+  "version": "1.0.0",
+  "description": "Publica no README do GitHub os albuns que voce mais ouviu, com capas e links do Spotify",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "update": "node scripts/update-readme.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
