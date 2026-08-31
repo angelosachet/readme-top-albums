@@ -1,8 +1,8 @@
 # readme-top-albums
 
-Publica no README do seu perfil do GitHub os álbuns que você mais ouviu, com as
-capas e os links do Spotify. Uma GitHub Action atualiza o bloco sozinha, todo
-dia, e só commita quando o ranking muda de verdade.
+Publica no README do seu perfil do GitHub os álbuns — ou as músicas — que você
+mais ouviu, com as capas e os links do Spotify. Uma GitHub Action atualiza o
+bloco sozinha, todo dia, e só commita quando o ranking muda de verdade.
 
 Sem servidor, sem deploy, sem dependência de npm — um arquivo Node de ~280
 linhas usando só o `fetch` nativo.
@@ -41,60 +41,59 @@ Duas APIs, cada uma fazendo o que faz bem:
 
 - **Last.fm** dá o histórico de audição. Ele scrobbla automaticamente o que você
   ouve no Spotify, desde que as contas estejam conectadas.
-- **Spotify** dá a capa e o link de cada álbum, via endpoint de busca.
+- **Spotify** dá a capa e o link de cada item, via endpoint de busca.
 
-O script agrega os scrobbles da janela escolhida, agrupa por álbum, pega capa e
-link de cada um e reescreve o trecho do README entre dois marcadores HTML. A
-Action commita o resultado.
+O script agrega os scrobbles da janela escolhida, agrupa por álbum ou por faixa
+(veja [Álbuns ou músicas](#álbuns-ou-músicas)), pega capa e link de cada um e
+reescreve o trecho do README entre dois marcadores HTML. A Action commita o
+resultado.
+
+O ranking sai de `user.getrecenttracks`, e não dos charts semanais do Last.fm:
+esses últimos atrasam e devolvem 0 itens justamente para as semanas recentes.
 
 O acesso ao Spotify usa `client_credentials` — **não há login de usuário nem
 refresh token**. Esse fluxo só lê o catálogo público (capa, nome, link), então a
 configuração é apenas client id e secret, e não expira nem precisa de manutenção.
 
-## Por que álbuns, e não músicas
+## Álbuns ou músicas
 
-Essa foi a primeira versão, e ela não funcionou. Se você ouve disco inteiro sem
-repetir faixa, o ranking de músicas fica com 1 play em tudo — na conta em que
-isso foi medido, 52 scrobbles em 52 faixas distintas numa semana. Com tudo
-empatado, a ordem passa a ser decidida pelo critério de desempate, e o "top 6"
-vira uma lista arbitrária disfarçada de ranking.
+O grid pode ranquear discos ou faixas, pela variável `GROUP_BY`:
 
-No nível de álbum o sinal aparece, porque ouvir 4 faixas de um disco conta 4:
+| `GROUP_BY` | Mostra | Badge | Título padrão |
+|---|---|---|---|
+| `album` (padrão) | capa do disco, nome do disco, artista | `4 faixas` ou `7 plays` | `🎧 mais ouvidos` |
+| `track` | capa do disco, nome da música, artista | `2 plays` | `🎧 mais tocadas` |
+
+Em ambos, a capa e o link vêm do Spotify — no modo `track` o link abre a música,
+no modo `album` abre o disco.
+
+**Qual escolher depende de como você ouve.** Se você repete as mesmas músicas,
+use `track`: as repetições viram o ranking. Se você ouve disco inteiro sem
+repetir faixa, use `album`, porque aí cada música do disco conta 1 e o ranking de
+faixas fica todo empatado:
 
 ```
-Flower Boy      4 faixas
-IGOR            3 faixas
-Vibes           2 faixas
+GROUP_BY=track            GROUP_BY=album
+1 play   COQUETA          4 faixas  Flower Boy
+1 play   Deceptacon       3 faixas  IGOR
+1 play   PRIDE.           2 faixas  Vibes
 ```
 
-O badge diz `N faixas` quando o disco rodou sem repetição, e `N plays` quando
-houve — nesse caso os dois números divergem e mostrar "faixas" seria errado.
+Com tudo empatado em 1 play, a ordem passa a ser decidida só pelo desempate, e o
+top vira uma lista arbitrária com aparência de ranking. No nível de álbum o sinal
+aparece, porque ouvir 4 faixas de um disco conta 4.
 
-**Se você repete as mesmas músicas, o raciocínio se inverte** e o ranking de
-faixas passa a ter sinal. Para isso existe `GROUP_BY=track`, que troca o grid
-para músicas, com a capa do álbum e o link direto da faixa no Spotify. O padrão
-é `album` porque é o recorte que funciona nos dois padrões de audição: mesmo
-quem repete música ouve discos.
+O padrão é `album` por ser o recorte que funciona nos dois casos: mesmo quem
+repete música ouve discos. Se não estiver certo de qual usar, rode nos dois modos
+e veja em qual os números variam de verdade.
 
-Empates são resolvidos pelo álbum ouvido mais recentemente, nunca por ordem
-alfabética: numa janela sem repetições, ordenar por nome produz exatamente o
-ranking falso descrito acima.
+No modo `album` o badge diz `N faixas` quando o disco rodou sem repetição e
+`N plays` quando houve — nesse caso os dois números divergem e mostrar "faixas"
+seria errado. No modo `track` só existe uma leitura, então é sempre `N plays`.
 
-## Por que não usar o chart semanal do Last.fm
-
-O caminho óbvio seria `user.getweeklyalbumchart`, que existe e é feito para isso.
-Só que a agregação semanal do Last.fm atrasa. Medindo numa conta real:
-
-| Período consultado | Itens retornados |
-|---|---|
-| semana corrente | 0 |
-| semana encerrada há 1 dia | 0 |
-| semana encerrada há 8 dias | 0 |
-| semana de ~6 meses atrás | 544 |
-
-O endpoint funciona, mas não para as semanas recentes — que são justamente as
-que interessam. Já o `user.getrecenttracks` está sempre em dia, então o ranking é
-calculado a partir dele.
+Empates, nos dois modos, são resolvidos pelo item ouvido mais recentemente, nunca
+por ordem alfabética: numa janela sem repetições, ordenar por nome produz
+exatamente o ranking falso descrito acima.
 
 ## Instalação
 
