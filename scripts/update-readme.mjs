@@ -40,7 +40,8 @@ const LASTFM_API = 'https://ws.audioscrobbler.com/2.0/';
 const TEXT = {
   pt: {
     heading: '🎧 mais ouvidos',
-    caption: (days) => `Os discos que mais rodaram nos últimos ${days} dias.`,
+    caption: (days) =>
+      `Os discos que mais rodaram nos últimos ${days} dias. Atualiza sozinho, direto do que eu ouço.`,
     tracks: (n) => `${n} ${n === 1 ? 'faixa' : 'faixas'}`,
     plays: (n) => `${n} plays`,
     profile: 'Meu perfil no Spotify',
@@ -52,7 +53,8 @@ const TEXT = {
   },
   en: {
     heading: '🎧 on repeat',
-    caption: (days) => `The albums I played the most over the last ${days} days.`,
+    caption: (days) =>
+      `The albums I played the most over the last ${days} days. Updates itself, straight from what I listen to.`,
     tracks: (n) => `${n} ${n === 1 ? 'track' : 'tracks'}`,
     plays: (n) => `${n} plays`,
     profile: 'My Spotify profile',
